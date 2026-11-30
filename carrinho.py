@@ -37,15 +37,15 @@ class Carrinho:
 
     def subtotal(self) -> float:
         """Soma de preco * quantidade (sem impostos)."""
-        return sum(p.preco * q for p, q in self._itens.values())
+        return round(sum((p.preco * q for p, q in self._itens.values()), 0.0), 2)
 
     def total_impostos(self) -> float:
         """Soma de produto.imposto() * quantidade."""
-        return sum(p.imposto() * q for p, q in self._itens.values())
+        return round(sum((p.imposto() * q for p, q in self._itens.values()), 0.0), 2)
 
     def total(self) -> float:
         """subtotal() + total_impostos()"""
-        return self.subtotal() + self.total_impostos()
+        return round(self.subtotal() + self.total_impostos(), 2)
 
     def economia(self) -> float:
         """
@@ -55,9 +55,11 @@ class Carrinho:
             menos total_impostos()
         """
         imposto_padrao = sum(
-            round(p.preco * ALIQUOTA_PADRAO, 2) * q for p, q in self._itens.values()
+            (round(p.preco * ALIQUOTA_PADRAO, 2) * q for p, q in self._itens.values()),
+            0.0,
         )
-        return imposto_padrao - self.total_impostos()
+        # + 0.0 evita exibir -0.0 quando a diferença é zero
+        return round(imposto_padrao - self.total_impostos(), 2) + 0.0
 
     def __len__(self) -> int:
         """Total de UNIDADES no carrinho."""
